@@ -6,10 +6,12 @@
  * disagree with them. The field names and their order come from the enums the
  * OpenAPI spec publishes (`CompanyListField`, `PersonListField` and their
  * preview, card-only and premium subsets), which the Tako monorepo builds from
- * the cards' own constants. Only the labels of the preview table are written
- * here, and each label map is typed against its preview enum: a preview field
- * the API adds or drops fails `npm run typecheck` until its label is added or
- * removed. `scripts/smoke.ts` also fetches one card of each kind after a
+ * the cards' own constants. Two things are written here by hand. The labels of
+ * the preview table: each label map is typed against its preview enum, so a
+ * preview field the API adds or drops fails `npm run typecheck` until its
+ * label is added or removed. And each card's `conditional` columns, which
+ * `tako_contents` returns only on some lists; the spec doesn't publish that
+ * subset yet. `scripts/smoke.ts` also fetches one card of each kind after a
  * deploy and fails when the API's columns differ.
  *
  * A spec sync that adds or drops any list field changes the descriptions'
