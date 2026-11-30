@@ -5493,13 +5493,20 @@ components:
         person_country:
           anyOf:
           - type: string
+            maxLength: 500
           - type: 'null'
           title: Person Country
+          description: A country by name or ISO 3166-1 alpha-2 code, or several countries
+            separated by commas.
         person_region:
           anyOf:
           - type: string
+            maxLength: 500
           - type: 'null'
           title: Person Region
+          description: A state, a province or a named region such as 'New England',
+            or up to 60 of them separated by commas or 'or'. A name that can't be
+            read is listed in unresolved.
         person_metro:
           anyOf:
           - type: string
