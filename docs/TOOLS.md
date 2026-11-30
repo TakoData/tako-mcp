@@ -2724,16 +2724,26 @@ Annotations:
     },
     "person_country": {
       "description": "Where the person is: ISO 3166-1 alpha-2 code or English name.",
-      "type": [
-        "string",
-        "null"
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 500
+        },
+        {
+          "type": "null"
+        }
       ]
     },
     "person_region": {
       "description": "Where the person is: state or province.",
-      "type": [
-        "string",
-        "null"
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 500
+        },
+        {
+          "type": "null"
+        }
       ]
     },
     "person_metro": {
