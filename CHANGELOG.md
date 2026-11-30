@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.13.4](https://github.com/TakoData/tako-mcp/compare/v1.13.3...v1.13.4) (2026-11-30)
+
+
+### Bug Fixes
+
+* **smoke:** accept a people export without certification_match ([#427](https://github.com/TakoData/tako-mcp/issues/427)) ([0185259](https://github.com/TakoData/tako-mcp/commit/0185259f91c4e39b31ec0c4e7064e5fc1d7f1693))
+
+
+### Chores
+
+* sync OpenAPI spec from monorepo ([#428](https://github.com/TakoData/tako-mcp/issues/428)) ([cdd7b0e](https://github.com/TakoData/tako-mcp/commit/cdd7b0e37f61c5702d37122da127a868940d18c1))
+
 ## [1.13.3](https://github.com/TakoData/tako-mcp/compare/v1.13.2...v1.13.3) (2026-11-26)
 
 
