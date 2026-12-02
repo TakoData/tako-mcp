@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.13.5](https://github.com/TakoData/tako-mcp/compare/v1.13.4...v1.13.5) (2026-12-02)
+
+
+### Chores
+
+* regenerate schemas + registry from synced spec ([cf84d39](https://github.com/TakoData/tako-mcp/commit/cf84d39564aaa96a42d9fffdf62310bcbbc0f09f))
+* sync OpenAPI spec from monorepo ([5a5d078](https://github.com/TakoData/tako-mcp/commit/5a5d0782771c5766bd669730da9dcb89783beedd))
+* sync OpenAPI spec from TakoData/tako ([32b6deb](https://github.com/TakoData/tako-mcp/commit/32b6deb352f8c2a0fd160c2218b5c123832ae868))
+
 ## [1.13.4](https://github.com/TakoData/tako-mcp/compare/v1.13.3...v1.13.4) (2026-11-30)
 
 
