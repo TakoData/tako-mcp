@@ -2025,7 +2025,9 @@ components:
       description: Every field of the person list card that `POST /v1/people/search`
         and `POST /v1/people/enrich` return, in column order. `POST /api/v1/contents`
         returns each one in its csv and JSON row formats, except the `PersonListCardOnlyField`
-        fields.
+        fields. It returns the `PersonListConditionalField` fields only on a list
+        from a deep `POST /v3/search` that screens the people for a certification.
+        Lists from these endpoints never carry them.
     PersonListPreviewField:
       type: string
       enum:
@@ -2052,6 +2054,14 @@ components:
       description: The fields that only the card shows, on the person list card that
         `POST /v1/people/search` and `POST /v1/people/enrich` return. `POST /api/v1/contents`
         doesn't return them.
+    PersonListConditionalField:
+      type: string
+      enum:
+      - certification_match
+      description: The person list fields that only a list from a deep `POST /v3/search`
+        that screens the people for a certification fills. Lists that `POST /v1/people/search`
+        and `POST /v1/people/enrich` return never carry them, and `POST /api/v1/contents`
+        leaves them out of those lists' rows.
     PersonListPremiumField:
       type: string
       enum:
@@ -4480,6 +4490,7 @@ components:
       - Airlines
       - Vehicle Types
       - Transportation Modes
+      - Freight Rate Benchmarks
       - Drugs
       - Drug Categories
       - Diseases
