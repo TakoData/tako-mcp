@@ -4493,6 +4493,7 @@ components:
       - Freight Rate Benchmarks
       - Drugs
       - Drug Categories
+      - Drug Forms
       - Diseases
       - Injury Mechanisms
       - Injury Intents
