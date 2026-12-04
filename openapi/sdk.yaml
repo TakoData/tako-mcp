@@ -261,8 +261,9 @@ paths:
                 - $ref: '#/components/schemas/BudgetExceededError'
         '503':
           description: The screen or a lookup it needs didn't finish in time or failed,
-            its index isn't available, or the result's card couldn't be saved. Try
-            again later.
+            its index isn't available, or the result's card couldn't be saved. For
+            a company with person opt-outs, it can also mean the company's opt-out
+            list couldn't be read. Try again later.
           content:
             application/json:
               schema:
@@ -277,10 +278,12 @@ paths:
       description: Screen employees by role, employer, employer profile and location.
         Email, phone and LinkedIn identifiers narrow the screen to the people they
         name, beside at least one other filter, up to 50 values in all. Returns the
-        list as one Tako card, with its total and the filters applied. Set include_contents
-        to inline the card's first rows. For the rest of the list and for premium
-        fields, call POST /api/v1/contents with the card's webpage_url, an offset
-        and premium=true.
+        list as one Tako card, with its total and the filters applied. If your company
+        has people on its opt-out list, a page can come back short and the total is
+        an upper bound, because it can count people hidden from your company. Set
+        include_contents to inline the card's first rows. For the rest of the list
+        and for premium fields, call POST /api/v1/contents with the card's webpage_url,
+        an offset and premium=true.
       operationId: searchPeople
       requestBody:
         content:
@@ -358,8 +361,9 @@ paths:
                 - $ref: '#/components/schemas/BudgetExceededError'
         '503':
           description: The screen or a lookup it needs didn't finish in time or failed,
-            its index isn't available, or the result's card couldn't be saved. Try
-            again later.
+            its index isn't available, or the result's card couldn't be saved. For
+            a company with person opt-outs, it can also mean the company's opt-out
+            list couldn't be read. Try again later.
           content:
             application/json:
               schema:
@@ -454,7 +458,9 @@ paths:
                 - $ref: '#/components/schemas/BudgetExceededError'
         '503':
           description: No item in the batch could be looked up, or the matched records'
-            card couldn't be saved. The call isn't charged. Try again later.
+            card couldn't be saved. For a company with person opt-outs, it can also
+            mean the company's opt-out list couldn't be read. The call isn't charged.
+            Try again later.
           content:
             application/json:
               schema:
@@ -548,7 +554,9 @@ paths:
                 - $ref: '#/components/schemas/BudgetExceededError'
         '503':
           description: No item in the batch could be looked up, or the matched records'
-            card couldn't be saved. The call isn't charged. Try again later.
+            card couldn't be saved. For a company with person opt-outs, it can also
+            mean the company's opt-out list couldn't be read. The call isn't charged.
+            Try again later.
           content:
             application/json:
               schema:
@@ -1079,8 +1087,9 @@ paths:
                 - $ref: '#/components/schemas/RateLimitExceededError'
                 - $ref: '#/components/schemas/BudgetExceededError'
         '503':
-          description: An upstream data provider is temporarily unavailable or rate-limited.
-            Retry after the interval in the Retry-After header.
+          description: An upstream data provider is temporarily unavailable or rate-limited,
+            or, for a company with person opt-outs, the company's opt-out list couldn't
+            be read. Retry after the interval in the Retry-After header.
           content:
             application/json:
               schema:
@@ -2094,6 +2103,7 @@ components:
       - VARIABLE_COST_NOT_REQUESTED
       - BUDGET_EXCEEDED
       - COST_CAP_EXCEEDED
+      - OPT_OUT_CEILING_EXCEEDED
       title: APIErrorType
     AgentAnswerAssumption:
       properties:
@@ -5638,6 +5648,10 @@ components:
         total:
           type: integer
           title: Total
+          description: 'How many people match the screen. If your company has people
+            on its opt-out list, a page can come back short, and total is an upper
+            bound: it can count people hidden from your company. For every other company,
+            total is unchanged.'
         total_is_lower_bound:
           type: boolean
           title: Total Is Lower Bound
