@@ -4501,6 +4501,8 @@ components:
       - Vehicle Types
       - Transportation Modes
       - Freight Rate Benchmarks
+      - Ports
+      - Waterways
       - Drugs
       - Drug Categories
       - Drug Forms
