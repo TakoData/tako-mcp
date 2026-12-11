@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.9](https://github.com/TakoData/tako-mcp/compare/v1.13.8...v1.13.9) (2026-12-11)
+
+
+### Chores
+
+* sync OpenAPI spec from monorepo ([#438](https://github.com/TakoData/tako-mcp/issues/438)) ([33f4b86](https://github.com/TakoData/tako-mcp/commit/33f4b865366ab29f488150fd7bced566ee2093c7))
+
 ## [1.13.8](https://github.com/TakoData/tako-mcp/compare/v1.13.7...v1.13.8) (2026-12-08)
 
 
