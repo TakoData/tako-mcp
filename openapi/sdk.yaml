@@ -3246,12 +3246,13 @@ components:
             true. Omit it and Tako uses your account''s inline row cap. Tako clamps
             a larger value to the card''s export_pricing.max_rows_ceiling (at most
             100,000). Every inlined row is billed at the POST /api/v1/contents rate.
-            For the rest of the list, call POST /api/v1/contents with the card''s
-            webpage_url and an offset. A card export can hold up to 100,000 rows.
-            Don''t read a large export directly into a model''s context: at about
-            15 tokens per row, 10,000 rows cost about 150,000 tokens. Write the export
-            to a file, on disk or in memory, and have the agent parse it with code.
-            Give the model only the rows or results it needs.'
+            A max_rows past the rows the card shows inlines the list''s export, up
+            to the card''s total_rows. For the rest of the list, call POST /api/v1/contents
+            with the card''s webpage_url and an offset. A card export can hold up
+            to 100,000 rows. Don''t read a large export directly into a model''s context:
+            at about 15 tokens per row, 10,000 rows cost about 150,000 tokens. Write
+            the export to a file, on disk or in memory, and have the agent parse it
+            with code. Give the model only the rows or results it needs.'
         content_format:
           $ref: '#/components/schemas/ContentsFormat'
           description: 'Serialization for the inlined rows: ''json_compact'', ''json_records'',
@@ -3376,12 +3377,13 @@ components:
             true. Omit it and Tako uses your account''s inline row cap. Tako clamps
             a larger value to the card''s export_pricing.max_rows_ceiling (at most
             100,000). Every inlined row is billed at the POST /api/v1/contents rate.
-            For the rest of the list, call POST /api/v1/contents with the card''s
-            webpage_url and an offset. A card export can hold up to 100,000 rows.
-            Don''t read a large export directly into a model''s context: at about
-            15 tokens per row, 10,000 rows cost about 150,000 tokens. Write the export
-            to a file, on disk or in memory, and have the agent parse it with code.
-            Give the model only the rows or results it needs.'
+            A max_rows past the rows the card shows inlines the list''s export, up
+            to the card''s total_rows. For the rest of the list, call POST /api/v1/contents
+            with the card''s webpage_url and an offset. A card export can hold up
+            to 100,000 rows. Don''t read a large export directly into a model''s context:
+            at about 15 tokens per row, 10,000 rows cost about 150,000 tokens. Write
+            the export to a file, on disk or in memory, and have the agent parse it
+            with code. Give the model only the rows or results it needs.'
         content_format:
           $ref: '#/components/schemas/ContentsFormat'
           description: 'Serialization for the inlined rows: ''json_compact'', ''json_records'',
@@ -3769,15 +3771,16 @@ components:
           - type: integer
           - type: 'null'
           title: Total Rows
-          description: Rows in the card's data, however many this response returned.
+          description: 'Rows in the card''s data, however many this response returned.
             Compare it with the rows returned to tell whether a larger max_rows returns
             more. On a card that lists a capped slice of a larger set, it counts the
             slice, and total_matching counts the set. On a search or answer list of
-            companies or people, it's the most rows a /contents export returns, and
-            truncated is true. On another search or answer card without inlined rows,
-            it's set only when the card can hold premium values. On an agent run card,
-            it's set only when the card stores its rows, as a people list does. Null
-            for web text.
+            companies or people, it''s the most rows a /contents export returns, and
+            truncated is true, unless the request''s max_rows inlined that export
+            and it held fewer rows: then it counts the rows the export returned. On
+            another search or answer card without inlined rows, it''s set only when
+            the card can hold premium values. On an agent run card, it''s set only
+            when the card stores its rows, as a people list does. Null for web text.'
         total_matching:
           anyOf:
           - type: integer
@@ -3797,10 +3800,11 @@ components:
             or the card''s max_rows_ceiling (at most 100,000) cut the rows, the card
             lists a capped slice of a larger set (see total_matching), or, on a search
             or answer response, a /contents export of a list card returns more rows
-            than the card shows. All cards in a search or answer response share a
-            2,000-billable-row budget and a 20,000-row budget, spent in card order,
-            so a later card can return a short preview or no rows. Its export_pricing
-            still prices a /contents export. See https://docs.tako.com/documentation/integrating-tako/contents/pricing#search-inline-contents-vs-the-contents-api.'
+            than the card shows and the request''s max_rows didn''t inline them. All
+            cards in a search or answer response share a 2,000-billable-row budget
+            and a 20,000-row budget, spent in card order, so a later card can return
+            a short preview or no rows. Its export_pricing still prices a /contents
+            export. See https://docs.tako.com/documentation/integrating-tako/contents/pricing#search-inline-contents-vs-the-contents-api.'
           default: false
         export_pricing:
           anyOf:
@@ -4361,12 +4365,15 @@ components:
           description: 'Maximum rows to inline per card when include_contents is true.
             Omit it to use your account''s inline row cap, which is smaller than a
             /contents export''s default because each card bills separately. Tako clamps
-            it to the card''s export_pricing.max_rows_ceiling (at most 100,000). Inlined
-            rows bill at the POST /api/v1/contents rate: a per-card baseline plus
-            the per-1,000-row rate. All cards in a response share a 2,000-billable-row
-            budget and a 20,000-row budget, so a later card can return fewer rows
-            or none. Check truncated, and fetch the rest with POST /api/v1/contents.
-            See https://docs.tako.com/documentation/integrating-tako/contents/pricing#search-inline-contents-vs-the-contents-api.
+            it to the card''s export_pricing.max_rows_ceiling (at most 100,000). A
+            list of companies or people shows its top matches; a max_rows past them
+            inlines the list''s export instead, the rows POST /api/v1/contents returns,
+            up to the card''s total_rows. Without max_rows, a list card inlines only
+            the matches it shows. Inlined rows bill at the POST /api/v1/contents rate:
+            a per-card baseline plus the per-1,000-row rate. All cards in a response
+            share a 2,000-billable-row budget and a 20,000-row budget, so a later
+            card can return fewer rows or none. Check truncated, and fetch the rest
+            with POST /api/v1/contents. See https://docs.tako.com/documentation/integrating-tako/contents/pricing#search-inline-contents-vs-the-contents-api.
             A card export can hold up to 100,000 rows. Don''t read a large export
             directly into a model''s context: at about 15 tokens per row, 10,000 rows
             cost about 150,000 tokens. Write the export to a file, on disk or in memory,
@@ -5348,12 +5355,13 @@ components:
             true. Omit it and Tako uses your account''s inline row cap. Tako clamps
             a larger value to the card''s export_pricing.max_rows_ceiling (at most
             100,000). Every inlined row is billed at the POST /api/v1/contents rate.
-            For the rest of the list, call POST /api/v1/contents with the card''s
-            webpage_url and an offset. A card export can hold up to 100,000 rows.
-            Don''t read a large export directly into a model''s context: at about
-            15 tokens per row, 10,000 rows cost about 150,000 tokens. Write the export
-            to a file, on disk or in memory, and have the agent parse it with code.
-            Give the model only the rows or results it needs.'
+            A max_rows past the rows the card shows inlines the list''s export, up
+            to the card''s total_rows. For the rest of the list, call POST /api/v1/contents
+            with the card''s webpage_url and an offset. A card export can hold up
+            to 100,000 rows. Don''t read a large export directly into a model''s context:
+            at about 15 tokens per row, 10,000 rows cost about 150,000 tokens. Write
+            the export to a file, on disk or in memory, and have the agent parse it
+            with code. Give the model only the rows or results it needs.'
         content_format:
           $ref: '#/components/schemas/ContentsFormat'
           description: 'Serialization for the inlined rows: ''json_compact'', ''json_records'',
@@ -5475,12 +5483,13 @@ components:
             true. Omit it and Tako uses your account''s inline row cap. Tako clamps
             a larger value to the card''s export_pricing.max_rows_ceiling (at most
             100,000). Every inlined row is billed at the POST /api/v1/contents rate.
-            For the rest of the list, call POST /api/v1/contents with the card''s
-            webpage_url and an offset. A card export can hold up to 100,000 rows.
-            Don''t read a large export directly into a model''s context: at about
-            15 tokens per row, 10,000 rows cost about 150,000 tokens. Write the export
-            to a file, on disk or in memory, and have the agent parse it with code.
-            Give the model only the rows or results it needs.'
+            A max_rows past the rows the card shows inlines the list''s export, up
+            to the card''s total_rows. For the rest of the list, call POST /api/v1/contents
+            with the card''s webpage_url and an offset. A card export can hold up
+            to 100,000 rows. Don''t read a large export directly into a model''s context:
+            at about 15 tokens per row, 10,000 rows cost about 150,000 tokens. Write
+            the export to a file, on disk or in memory, and have the agent parse it
+            with code. Give the model only the rows or results it needs.'
         content_format:
           $ref: '#/components/schemas/ContentsFormat'
           description: 'Serialization for the inlined rows: ''json_compact'', ''json_records'',
@@ -5907,15 +5916,16 @@ components:
           - type: integer
           - type: 'null'
           title: Total Rows
-          description: Rows in the card's data, however many this response returned.
+          description: 'Rows in the card''s data, however many this response returned.
             Compare it with the rows returned to tell whether a larger max_rows returns
             more. On a card that lists a capped slice of a larger set, it counts the
             slice, and total_matching counts the set. On a search or answer list of
-            companies or people, it's the most rows a /contents export returns, and
-            truncated is true. On another search or answer card without inlined rows,
-            it's set only when the card can hold premium values. On an agent run card,
-            it's set only when the card stores its rows, as a people list does. Null
-            for web text.
+            companies or people, it''s the most rows a /contents export returns, and
+            truncated is true, unless the request''s max_rows inlined that export
+            and it held fewer rows: then it counts the rows the export returned. On
+            another search or answer card without inlined rows, it''s set only when
+            the card can hold premium values. On an agent run card, it''s set only
+            when the card stores its rows, as a people list does. Null for web text.'
         total_matching:
           anyOf:
           - type: integer
@@ -5935,10 +5945,11 @@ components:
             or the card''s max_rows_ceiling (at most 100,000) cut the rows, the card
             lists a capped slice of a larger set (see total_matching), or, on a search
             or answer response, a /contents export of a list card returns more rows
-            than the card shows. All cards in a search or answer response share a
-            2,000-billable-row budget and a 20,000-row budget, spent in card order,
-            so a later card can return a short preview or no rows. Its export_pricing
-            still prices a /contents export. See https://docs.tako.com/documentation/integrating-tako/contents/pricing#search-inline-contents-vs-the-contents-api.'
+            than the card shows and the request''s max_rows didn''t inline them. All
+            cards in a search or answer response share a 2,000-billable-row budget
+            and a 20,000-row budget, spent in card order, so a later card can return
+            a short preview or no rows. Its export_pricing still prices a /contents
+            export. See https://docs.tako.com/documentation/integrating-tako/contents/pricing#search-inline-contents-vs-the-contents-api.'
           default: false
         export_pricing:
           anyOf:
