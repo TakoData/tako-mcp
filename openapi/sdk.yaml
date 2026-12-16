@@ -4514,6 +4514,9 @@ components:
       - Drug Categories
       - Drug Forms
       - Diseases
+      - Disease Categories
+      - Clinical Trials
+      - Clinical Trial Phases
       - Injury Mechanisms
       - Injury Intents
       - Chemical Elements
