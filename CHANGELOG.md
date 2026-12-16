@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.13.11](https://github.com/TakoData/tako-mcp/compare/v1.13.10...v1.13.11) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** bump cross-spawn to 7.1.2 to clear Vanta CVEs ([e6a245a](https://github.com/TakoData/tako-mcp/commit/e6a245aaa17df09ec25ea6f50fb36d2eb87f2310))
+* **deps:** bump cross-spawn to 7.1.2 to clear Vanta CVEs ([4df75e0](https://github.com/TakoData/tako-mcp/commit/4df75e0d204d786cc6198164c43ebbaba75cce5a))
+
+
+### Chores
+
+* regenerate schemas + registry from synced spec ([fd54f7e](https://github.com/TakoData/tako-mcp/commit/fd54f7ea3bcc3c33880ccb124933330772948fe3))
+* sync OpenAPI spec from monorepo ([574cc37](https://github.com/TakoData/tako-mcp/commit/574cc37acbab60d493871d877f82ffa24fab3d5b))
+* sync OpenAPI spec from TakoData/tako ([7949ce4](https://github.com/TakoData/tako-mcp/commit/7949ce4e0bf22b2071063a38239557ef7a5f63d3))
+
 ## [1.13.10](https://github.com/TakoData/tako-mcp/compare/v1.13.9...v1.13.10) (2026-12-14)
 
 
