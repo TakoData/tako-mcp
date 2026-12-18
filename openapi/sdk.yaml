@@ -4523,6 +4523,7 @@ components:
       - Disease Categories
       - Clinical Trials
       - Clinical Trial Phases
+      - Medical Device Types
       - Injury Mechanisms
       - Injury Intents
       - Chemical Elements
