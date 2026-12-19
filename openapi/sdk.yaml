@@ -3610,8 +3610,6 @@ components:
 
             - histogram: Histogram chart showing frequency distribution of values
 
-            - person_card: Person profile card with career, education, and about tabs
-
             - pie: Pie chart showing proportional data as slices of a circle
 
             - scatter: Scatter plot showing relationships between two continuous variables
@@ -3662,7 +3660,6 @@ components:
       - waterfall
       - sankey
       - bubble
-      - person_card
       - timeline
       - top_level_metric
       title: ComponentTypeEnum
@@ -3806,6 +3803,18 @@ components:
             a short preview or no rows. Its export_pricing still prices a /contents
             export. See https://docs.tako.com/documentation/integrating-tako/contents/pricing#search-inline-contents-vs-the-contents-api.'
           default: false
+        more_rows_in_contents:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: More Rows In Contents
+          description: 'Rows a POST /v1/contents export of this card returns beyond
+            the rows inlined here: total_rows minus the rows this response returned.
+            Set on a search or answer card that inlined some of its rows; null when
+            it inlined them all, when it inlined none, and for web text. A fast or
+            instant search inlines at most the rows a list of companies or people
+            shows, whatever max_rows asks, so read the rest from /contents. A deep
+            search inlines up to max_rows of them.'
         export_pricing:
           anyOf:
           - $ref: '#/components/schemas/ExportPricing'
@@ -5958,6 +5967,18 @@ components:
             a short preview or no rows. Its export_pricing still prices a /contents
             export. See https://docs.tako.com/documentation/integrating-tako/contents/pricing#search-inline-contents-vs-the-contents-api.'
           default: false
+        more_rows_in_contents:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: More Rows In Contents
+          description: 'Rows a POST /v1/contents export of this card returns beyond
+            the rows inlined here: total_rows minus the rows this response returned.
+            Set on a search or answer card that inlined some of its rows; null when
+            it inlined them all, when it inlined none, and for web text. A fast or
+            instant search inlines at most the rows a list of companies or people
+            shows, whatever max_rows asks, so read the rest from /contents. A deep
+            search inlines up to max_rows of them.'
         export_pricing:
           anyOf:
           - $ref: '#/components/schemas/ExportPricing'

@@ -4634,7 +4634,7 @@ Create a public, permanent Tako card from data you already have — to chart dat
 
 Never put sensitive data in `components`: no passwords, API keys, payment-card or bank details, health information, government identifiers, precise home addresses, or personal data the subject hasn't agreed to publish. Aggregate or anonymize it first, or decline.
 
-Each component is `{component_type, config}`, rendered top to bottom. A titled bar chart is two: {"components": [{"component_type": "header", "config": {"title": "Revenue"}}, {"component_type": "categorical_bar", "config": {"datasets": [{"label": "Sales", "units": "USD", "data": [{"x": "NA", "y": 500}]}]}}]}. Use `person_card` alone, never beside another component.
+Each component is `{component_type, config}`, rendered top to bottom. A titled bar chart is two: {"components": [{"component_type": "header", "config": {"title": "Revenue"}}, {"component_type": "categorical_bar", "config": {"datasets": [{"label": "Sales", "units": "USD", "data": [{"x": "NA", "y": 500}]}]}}]}.
 
 Parameters:
 
@@ -5440,30 +5440,6 @@ Annotations:
                 },
                 "additionalProperties": {},
                 "description": "`top_level_metric` config per Tako's docs; validated server-side."
-              }
-            },
-            "required": [
-              "component_type",
-              "config"
-            ]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "component_type": {
-                "type": "string",
-                "const": "person_card"
-              },
-              "component_variant": {
-                "type": "string"
-              },
-              "config": {
-                "type": "object",
-                "propertyNames": {
-                  "type": "string"
-                },
-                "additionalProperties": {},
-                "description": "`person_card` config per Tako's docs; validated server-side."
               }
             },
             "required": [

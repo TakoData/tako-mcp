@@ -35,8 +35,8 @@
       "widget_description_sha256": "396efa3bfd68169c7631587c01ecb3d51e4d268af4b70be66c5eb3651d2865d5"
     },
     "tako_visualize": {
-      "description_sha256": "8f5f2862aff0f94e6cbd4cca9436926e3ec4859a7a9c8a6beb690f243389e93d",
-      "input_schema_sha256": "36332d436d39912280c9dbc864b26eaa6dbdeb37160ea293de45c7a04c61c297",
+      "description_sha256": "3cdbd440d769d03ad9b6e8c81f174cb27a73e6e0abf1e65f2fc54025bb6c8ea3",
+      "input_schema_sha256": "cdcb6be6b7f6ccafae6cfb560a7bf28ea95f88c0cc37aec4b6528cf10cb8fa55",
       "output_schema_sha256": "2bdfeaabaa1eb68bc056ecfa3073410f8f5417604453228b3a6f422dc7f82752",
       "widget_description_sha256": "396efa3bfd68169c7631587c01ecb3d51e4d268af4b70be66c5eb3651d2865d5"
     }

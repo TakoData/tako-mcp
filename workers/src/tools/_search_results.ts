@@ -370,7 +370,7 @@ function capCsv(csv: string, cap: number): { data: string; truncated: boolean } 
  * of a caller who set include_contents and omitted max_rows.
  */
 /**
- * The four keys that carry a ROW PAYLOAD, and the sixteen that carry metadata
+ * The four keys that carry a ROW PAYLOAD, and the eighteen that carry metadata
  * about one. Declared rather than left implicit in the destructure below because the
  * `card_data` leak was exactly this list falling behind the backend: it named
  * three keys while the generated `ContentItem` had four, so a call asking to drop
@@ -398,6 +398,12 @@ function capCsv(csv: string, cap: number): { data: string; truncated: boolean } 
  * `delivery` is METADATA: it says whether the content is a price quote, inline
  * rows or a download url, and carries no rows itself. Drop-all mode removes it
  * when it says `inline`, because the rows it points at are gone.
+ *
+ * `more_rows_in_contents` is METADATA: a count of the rows `/contents` returns
+ * beyond the inlined ones. It is stated against the rows the backend inlined,
+ * so slimming removes it whenever it drops or re-slices those rows; a stale
+ * count would understate what an export adds. `total_rows` still says how many
+ * rows the card holds.
  *
  * Known caveat, live now that people cards carry premium columns: both
  * `premium_rows` and `redacted_cells` are stated against the rows the BACKEND
@@ -428,6 +434,7 @@ export const CONTENT_META_KEYS = [
   "description",
   "offset",
   "delivery",
+  "more_rows_in_contents",
 ] as const;
 
 export function slimCardContent(
@@ -442,8 +449,8 @@ export function slimCardContent(
   // card_data_schema/…).
   const { data: rawData, records, dataset, card_data: cardData, ...meta } = content as LooseContent;
   if (capRows === null) {
-    const { delivery, ...rest } = meta;
-    const kept = delivery === "inline" ? rest : meta;
+    const { delivery, more_rows_in_contents: _staleMoreRows, ...rest } = meta;
+    const kept = delivery === undefined || delivery === "inline" ? rest : { ...rest, delivery };
     return { ...kept, data: null, records: null, dataset: null, card_data: null } as ResultContent;
   }
 
@@ -477,6 +484,10 @@ export function slimCardContent(
     cappedDataset = { ...dataset, rows: capRecentRows(dataset.rows, capRows, temporalOf) };
   }
 
+  const sliced = slicedRecords || slicedRows || csvTruncated;
+  const { more_rows_in_contents: moreRows, ...unslicedMeta } = meta;
+  const keptMeta = sliced || moreRows === undefined ? unslicedMeta : { ...unslicedMeta, more_rows_in_contents: moreRows };
+
   // Rows lead, descriptor metadata trails: JSON.stringify preserves insertion
   // order and result-size-capped clients truncate the TAIL of the serialized
   // payload — were the rows last (the wire order), a capped client would keep
@@ -492,8 +503,8 @@ export function slimCardContent(
     // card_json — no caller does that today (the simple tool requests no
     // content_format and the advanced tool passes "all").
     card_data: cardData ?? null,
-    ...meta,
-    truncated: slicedRecords || slicedRows || csvTruncated || meta.truncated || false,
+    ...keptMeta,
+    truncated: sliced || meta.truncated || false,
   } as ResultContent;
 }
 

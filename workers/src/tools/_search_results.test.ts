@@ -186,6 +186,25 @@ describe("slimCardContent — drop-all mode (capRows = null)", () => {
     expect(deliveryOf("quote")).toBe("quote");
     expect(deliveryOf("url")).toBe("url");
   });
+
+  it("drops the more-rows count once the inlined rows it is stated against are gone", () => {
+    const out = slimCardContent({ ...dataset([["2024-01-01", 1]]), more_rows_in_contents: 40 } as ResultContent, null);
+    expect(out).not.toHaveProperty("more_rows_in_contents");
+  });
+});
+
+describe("slimCardContent — more_rows_in_contents under a numeric cap", () => {
+  const withMore = (rows: unknown[][]): ResultContent =>
+    ({ ...dataset(rows), more_rows_in_contents: 40 }) as ResultContent;
+
+  it("keeps the count when the cap leaves the inlined rows whole", () => {
+    expect(slimCardContent(withMore([["2024-01-01", 1]]), 5)).toHaveProperty("more_rows_in_contents", 40);
+  });
+
+  it("drops the count when the cap re-slices the inlined rows", () => {
+    const out = slimCardContent(withMore([["2024-01-01", 1], ["2024-01-02", 2], ["2024-01-03", 3]]), 1);
+    expect(out).not.toHaveProperty("more_rows_in_contents");
+  });
 });
 
 // `tako_search`'s call shape: no inlined rows, no web page text. Shared by the
