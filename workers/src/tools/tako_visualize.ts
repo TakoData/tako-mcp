@@ -46,8 +46,7 @@ import type { AppUiResource, ToolContentBlock, ToolModule } from "./types.js";
 
 // Mirrors VALID_COMPONENT_TYPES in the backend
 // (app/backend/knowledge/api/ga/v1/thinviz/views.py): COMPONENT_BUILDERS
-// keys plus "header" and "person_card". Keep in sync if the backend adds
-// a builder.
+// keys plus "header". Keep in sync if the backend adds or removes a builder.
 export const COMPONENT_TYPES = [
   "header",
   "generic_timeseries",
@@ -68,7 +67,6 @@ export const COMPONENT_TYPES = [
   "scatter",
   "bubble",
   "top_level_metric",
-  "person_card",
 ] as const;
 
 // Paragraph one is a DISCLOSURE, not marketing copy, and it leads on purpose.
@@ -92,7 +90,7 @@ const DESCRIPTION = [
   "",
   "Never put sensitive data in `components`: no passwords, API keys, payment-card or bank details, health information, government identifiers, precise home addresses, or personal data the subject hasn't agreed to publish. Aggregate or anonymize it first, or decline.",
   "",
-  'Each component is `{component_type, config}`, rendered top to bottom. A titled bar chart is two: {"components": [{"component_type": "header", "config": {"title": "Revenue"}}, {"component_type": "categorical_bar", "config": {"datasets": [{"label": "Sales", "units": "USD", "data": [{"x": "NA", "y": 500}]}]}}]}. Use `person_card` alone, never beside another component.',
+  'Each component is `{component_type, config}`, rendered top to bottom. A titled bar chart is two: {"components": [{"component_type": "header", "config": {"title": "Revenue"}}, {"component_type": "categorical_bar", "config": {"datasets": [{"label": "Sales", "units": "USD", "data": [{"x": "NA", "y": 500}]}]}}]}.',
 ].join("\n");
 
 // `component_variant` is a free-form, per-`component_type` string with no
@@ -270,7 +268,6 @@ const componentSchema = z
     passthroughComponent("scatter"),
     passthroughComponent("bubble"),
     passthroughComponent("top_level_metric"),
-    passthroughComponent("person_card"),
   ])
   .describe("One component: `{component_type, config}`; `config` shape is keyed to `component_type`.");
 
