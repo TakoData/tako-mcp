@@ -5,7 +5,8 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Overlapping runs can reopen a release PR for a version that already shipped.
+# Queue runs so that the run for a merged release PR goes last and can close
+# what a stale run left. See the last step.
 concurrency:
   group: release-please
   cancel-in-progress: false
@@ -35,3 +36,29 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      # If a release PR merges while a run is updating it, that run opens a new
+      # PR for the same version and fails before labeling it. release-please
+      # finds its PRs by label, so it never corrects that PR's title, and merging
+      # it fails on the existing tag.
+      - name: Close release PRs for versions already tagged
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          prs=$(gh pr list --state open --limit 200 \
+            --json number,title,headRefName,isCrossRepository \
+            --jq '.[]
+              | select((.headRefName | startswith("release-please--")) and (.isCrossRepository | not))
+              | .number as $n | .title
+              | capture("^release: (?<v>[0-9]+\\.[0-9]+\\.[0-9]+)$")
+              | "\($n) \(.v)"')
+          while read -r number version; do
+            [ -n "$number" ] || continue
+            refs=$(gh api "repos/$GH_REPO/git/matching-refs/tags/v$version" --jq '.[].ref')
+            if grep -qxF "refs/tags/v$version" <<<"$refs"; then
+              gh pr close "$number" --comment "Closing: v$version is already tagged, so merging this PR would fail. The next release-please run opens a new one if there is anything to release."
+            fi
+          done <<<"$prs"
