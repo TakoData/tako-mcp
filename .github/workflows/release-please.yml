@@ -5,6 +5,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Overlapping runs can reopen a release PR for a version that already shipped.
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
 permissions:
   contents: read # the App token below performs the writes
 
