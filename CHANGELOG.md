@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.13.14](https://github.com/TakoData/tako-mcp/compare/v1.13.13...v1.13.14) (2026-12-22)
+
+
+### Bug Fixes
+
+* drop person_card from tako_visualize and classify more_rows_in_contents ([0b7ef6b](https://github.com/TakoData/tako-mcp/commit/0b7ef6b98b11bbf5b5473422d02fd93ef3e9cfe3))
+
+
+### Chores
+
+* regenerate schemas + registry from synced spec ([651fa41](https://github.com/TakoData/tako-mcp/commit/651fa4187f3ecc9f2341ea5ce07c5fb562fd96e5))
+* sync OpenAPI spec from monorepo ([d688b7f](https://github.com/TakoData/tako-mcp/commit/d688b7fe07b2f5902c5e824c0a1743c8a0d8bd10))
+* sync OpenAPI spec from monorepo ([9b773a8](https://github.com/TakoData/tako-mcp/commit/9b773a8d636985ea82f97ca8fe03ba3995fbb274))
+* sync OpenAPI spec from TakoData/tako ([3045133](https://github.com/TakoData/tako-mcp/commit/3045133e5110568fa323145b48739f9ab06401f2))
+* sync OpenAPI spec from TakoData/tako ([3dc14cb](https://github.com/TakoData/tako-mcp/commit/3dc14cb5add497ecf71118ba79c666963095ee3a))
+
 ## [1.13.13](https://github.com/TakoData/tako-mcp/compare/v1.13.12...v1.13.13) (2026-12-18)
 
 
