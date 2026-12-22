@@ -41,6 +41,10 @@ on:
   # Three recurrences is why the check above exists. The fourth was the check
   # itself: it read this file without listing it, so deleting a path here ran
   # no `typecheck-and-test` and the check never objected.
+  #
+  # All of `.github/workflows/**` is listed, not only this file, because `main`
+  # requires `typecheck-and-test`: a workflow-only PR that doesn't start it can
+  # never merge, and a manual dispatch doesn't satisfy the requirement.
   push:
     branches: [main]
     paths:
@@ -61,7 +65,7 @@ on:
       - 'README.md'
       - 'version.txt'
       - 'openapi/sdk.yaml'
-      - '.github/workflows/workers-ci.yml'
+      - '.github/workflows/**'
   pull_request:
     paths:
       - 'workers/**'
@@ -81,7 +85,7 @@ on:
       - 'README.md'
       - 'version.txt'
       - 'openapi/sdk.yaml'
-      - '.github/workflows/workers-ci.yml'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 concurrency:
