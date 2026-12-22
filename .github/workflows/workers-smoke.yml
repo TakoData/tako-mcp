@@ -144,22 +144,28 @@ jobs:
       # than warns when a deployed target is missing the native-card routes, so
       # a prod deploy that silently lost `PUBLIC_CDN_URL` now reddens here.
       #
-      # `TAKO_SMOKE_API_TOKEN` is a GitHub Actions secret, automatically
-      # masked in logs; the smoke script also never prints it.
+      # Each Tako environment accepts only its own API keys, so the token follows
+      # the target: `TAKO_SMOKE_API_TOKEN_PRODUCTION` for production and
+      # `TAKO_SMOKE_API_TOKEN` for everything else. Both are GitHub Actions
+      # secrets, automatically masked in logs; the smoke script also never
+      # prints the token.
       - name: Smoke
         env:
           SMOKE_BASE_URL: >-
             ${{ inputs.base_url ||
             (github.event.workflow_run.event == 'release' &&
              env.PRODUCTION_BASE_URL || env.STAGING_BASE_URL) }}
-          TAKO_SMOKE_API_TOKEN: ${{ secrets.TAKO_SMOKE_API_TOKEN }}
+          TAKO_SMOKE_API_TOKEN: >-
+            ${{ (inputs.base_url == env.PRODUCTION_BASE_URL ||
+            github.event.workflow_run.event == 'release') &&
+            secrets.TAKO_SMOKE_API_TOKEN_PRODUCTION || secrets.TAKO_SMOKE_API_TOKEN }}
         run: npm run smoke
 
       # Routing regressions, which smoke cannot see: smoke asserts the protocol
       # works, golden asserts the ANSWERS are right (the gate demotes the wrong
       # company, a nonsense metric emits no priced handle, an abbreviation still
       # resolves). Runs after smoke because a protocol failure makes routing
-      # results meaningless, and reuses the same secret.
+      # results meaningless, and picks its token the same way.
       #
       # `continue-on-error` deliberately: these assertions run against LIVE
       # graph data, so a legitimate upstream data change can turn one red
@@ -182,5 +188,8 @@ jobs:
             ${{ inputs.base_url ||
             (github.event.workflow_run.event == 'release' &&
              env.PRODUCTION_BASE_URL || env.STAGING_BASE_URL) }}
-          TAKO_GOLDEN_API_TOKEN: ${{ secrets.TAKO_SMOKE_API_TOKEN }}
+          TAKO_GOLDEN_API_TOKEN: >-
+            ${{ (inputs.base_url == env.PRODUCTION_BASE_URL ||
+            github.event.workflow_run.event == 'release') &&
+            secrets.TAKO_SMOKE_API_TOKEN_PRODUCTION || secrets.TAKO_SMOKE_API_TOKEN }}
         run: npm run golden
