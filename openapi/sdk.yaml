@@ -4533,6 +4533,8 @@ components:
       - Clinical Trials
       - Clinical Trial Phases
       - Medical Device Types
+      - Sanctioned Parties
+      - Sanctions Programs
       - Injury Mechanisms
       - Injury Intents
       - Chemical Elements
