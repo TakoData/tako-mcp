@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.15](https://github.com/TakoData/tako-mcp/compare/v1.13.14...v1.13.15) (2026-12-23)
+
+
+### Chores
+
+* sync OpenAPI spec from TakoData/tako ([#454](https://github.com/TakoData/tako-mcp/issues/454)) ([5c2e28a](https://github.com/TakoData/tako-mcp/commit/5c2e28a052ea12f0698dfe71e16e16b4a6229995))
+
 ## [1.13.14](https://github.com/TakoData/tako-mcp/compare/v1.13.13...v1.13.14) (2026-12-22)
 
 
