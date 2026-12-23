@@ -1029,7 +1029,8 @@ paths:
             either a data provider does not permit export, or Tako cannot confirm
             the data sources for the card. Or the request sent `zdr: true`, and the
             account isn''t enabled for zero data retention; contact support@tako.com
-            to turn it on. The message states which.'
+            to turn it on. Or the URL is a LinkedIn page, and the account hasn''t
+            bought credit yet; other requests still work. The message states which.'
           content:
             application/json:
               schema:
