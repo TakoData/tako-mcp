@@ -435,6 +435,7 @@ export const CONTENT_META_KEYS = [
   "offset",
   "delivery",
   "more_rows_in_contents",
+  "row_summary",
 ] as const;
 
 export function slimCardContent(

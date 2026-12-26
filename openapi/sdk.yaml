@@ -2836,6 +2836,73 @@ components:
         wire
 
         contract — never rename.'
+    AskedPeriodFigures:
+      properties:
+        column:
+          type: string
+          title: Column
+          description: The column's name in the inlined rows.
+        first_date:
+          type: string
+          format: date
+          title: First Date
+          description: Date of the first row counted. It can be later than the asked
+            start.
+        last_date:
+          type: string
+          format: date
+          title: Last Date
+          description: Date of the last row counted. It can be earlier than the asked
+            end.
+        rows:
+          type: integer
+          title: Rows
+          description: Number of rows counted.
+        average:
+          type: number
+          title: Average
+          description: Average of those rows, to six significant digits.
+        high:
+          type: number
+          title: High
+          description: Highest value.
+        high_date:
+          type: string
+          format: date
+          title: High Date
+          description: Date of the highest value.
+        low:
+          type: number
+          title: Low
+          description: Lowest value.
+        low_date:
+          type: string
+          format: date
+          title: Low Date
+          description: Date of the lowest value.
+        first:
+          type: number
+          title: First
+          description: Value on first_date.
+        last:
+          type: number
+          title: Last
+          description: Value on last_date.
+      type: object
+      required:
+      - column
+      - first_date
+      - last_date
+      - rows
+      - average
+      - high
+      - high_date
+      - low
+      - low_date
+      - first
+      - last
+      title: AskedPeriodFigures
+      description: One column's figures over every row in a period the query names.
     BaseAPIError:
       properties:
         error_message:
@@ -2948,6 +3015,29 @@ components:
         Manifest entry `i` describes column `i`, and its `name` equals that
 
         column''s header.'
+    ColumnSummary:
+      properties:
+        column:
+          type: string
+          title: Column
+          description: The column's name in the inlined rows.
+        rows:
+          items:
+            items:
+              anyOf:
+              - type: string
+              - type: number
+            type: array
+          type: array
+          title: Rows
+          description: One row per calendar period that holds a value, oldest first,
+            in period_fields order.
+      type: object
+      required:
+      - column
+      - rows
+      title: ColumnSummary
+      description: One column's figures over each calendar period.
     CompanyAgentEffort:
       type: string
       enum:
@@ -3836,6 +3926,17 @@ components:
             unit, metric, entity, and premium_class. On an agent run card, it''s set
             wherever total_rows is. Null for web text and for other quotes that carry
             no tabular columns.'
+        row_summary:
+          anyOf:
+          - $ref: '#/components/schemas/RowSummary'
+          - type: 'null'
+          description: Averages, highs and lows over the card's whole period, and
+            exact figures for each period the query names, so you can answer about
+            dates earlier than the inlined rows. Set on a search or answer card that
+            charts numbers over time when max_rows cut its rows; otherwise the key
+            is absent. A max_rows below the default of 20, a card with more than 10,000
+            rows, and a card_json payload get none. It's free, and it doesn't count
+            toward the rows you're billed for.
         premium:
           type: boolean
           title: Premium
@@ -6003,6 +6104,17 @@ components:
             unit, metric, entity, and premium_class. On an agent run card, it''s set
             wherever total_rows is. Null for web text and for other quotes that carry
             no tabular columns.'
+        row_summary:
+          anyOf:
+          - $ref: '#/components/schemas/RowSummary'
+          - type: 'null'
+          description: Averages, highs and lows over the card's whole period, and
+            exact figures for each period the query names, so you can answer about
+            dates earlier than the inlined rows. Set on a search or answer card that
+            charts numbers over time when max_rows cut its rows; otherwise the key
+            is absent. A max_rows below the default of 20, a card with more than 10,000
+            rows, and a card_json payload get none. It's free, and it doesn't count
+            toward the rows you're billed for.
         premium:
           type: boolean
           title: Premium
@@ -6480,6 +6592,73 @@ components:
         top-level citations, no web_results), so the SSE terminal matches the
 
         GET poll result.'
+    RowSummary:
+      properties:
+        note:
+          type: string
+          title: Note
+          default: Computed from every row of the card. Averages weight each row equally.
+            The first and last calendar periods count only rows from first_date to
+            last_date, so either can cover part of its period. A value you derive
+            from these figures is an estimate. Averages hide how two series move together,
+            so don't work out a correlation from them.
+        summarized_rows:
+          type: integer
+          title: Summarized Rows
+          description: Number of rows the figures cover.
+        first_date:
+          type: string
+          format: date
+          title: First Date
+          description: Date of the card's first row.
+        last_date:
+          type: string
+          format: date
+          title: Last Date
+          description: Date of the card's last row.
+        step:
+          $ref: '#/components/schemas/SummaryStep'
+          description: Length of each calendar period in columns.
+        period_fields:
+          items:
+            type: string
+          type: array
+          title: Period Fields
+          description: 'What each position of a columns row holds: the calendar period,
+            such as ''2024-03'', ''2024-Q1'' or ''2020-2024'', then the average to
+            six significant digits, the high, the low, and the value of the period''s
+            last row.'
+          default:
+          - period
+          - average
+          - high
+          - low
+          - last
+        columns:
+          items:
+            $ref: '#/components/schemas/ColumnSummary'
+          type: array
+          title: Columns
+          description: The calendar periods, one entry per numeric column.
+        asked_periods:
+          items:
+            $ref: '#/components/schemas/AskedPeriodFigures'
+          type: array
+          title: Asked Periods
+          description: Exact figures for the periods the query names. Empty when it
+            names none, when the figures at hand answer another query's periods, or
+            when the card's rows start well after a period that has both a start and
+            an end.
+      type: object
+      required:
+      - summarized_rows
+      - first_date
+      - last_date
+      - step
+      - columns
+      title: RowSummary
+      description: Figures computed from every row of a card, including the rows max_rows
+        left out.
     RunSummaryEvent:
       properties:
         kind:
@@ -6782,6 +6961,19 @@ components:
       - subagent_type
       - event
       title: SubagentEvent
+    SummaryStep:
+      type: string
+      enum:
+      - day
+      - month
+      - quarter
+      - year
+      - 2 years
+      - 5 years
+      - 10 years
+      - 50 years
+      title: SummaryStep
+      description: The calendar length of one summary period.
     TakoCard:
       properties:
         card_id:
