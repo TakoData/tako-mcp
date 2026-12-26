@@ -4287,9 +4287,7 @@ Annotations:
           },
           "total_rows": {
             "description": "Rows behind `url` (exportable cards only).",
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
+            "type": "number"
           },
           "relevance": {
             "description": "Either a 1.0-5.0 score as a string (\"4.5\", 5.0 = exact match) on entitled accounts, or a coarse word (\"High\"). Higher is more relevant in both forms.",
@@ -4320,7 +4318,7 @@ Annotations:
             }
           },
           "rows": {
-            "description": "Inlined rows — only when the request asked to inline them.",
+            "description": "Inlined rows, when asked for.",
             "type": "object",
             "properties": {
               "columns": {
@@ -4339,15 +4337,15 @@ Annotations:
                 "description": "Positional cells; a missing cell is null."
               },
               "format": {
-                "description": "The content_format, when the payload is not `columns`/`rows`.",
+                "description": "The content_format, when csv or card_json.",
                 "type": "string"
               },
               "data": {
-                "description": "csv format only: the rows as CSV text.",
+                "description": "csv only: the rows.",
                 "type": "string"
               },
               "card_data": {
-                "description": "card_json format only: the card-type-specific object.",
+                "description": "card_json only: the card's object.",
                 "type": "object",
                 "properties": {},
                 "additionalProperties": {}
@@ -4357,6 +4355,12 @@ Annotations:
                 "type": "boolean"
               }
             },
+            "additionalProperties": {}
+          },
+          "row_summary": {
+            "description": "Figures over all the card's rows, sent when `rows` was cut.",
+            "type": "object",
+            "properties": {},
             "additionalProperties": {}
           }
         },

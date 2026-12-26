@@ -535,6 +535,68 @@ describe("projectCard — the nine-field model-facing card", () => {
     expect(projectCard(wireCard, null).last_updated).toBe("2026-08-26");
   });
 
+  describe("row_summary", () => {
+    const summary = {
+      note: "Computed from every row of the card.",
+      summarized_rows: 36,
+      columns: [{ column: "Revenue", rows: [["2008-Q1", 5, 6, 4, 5]] }],
+      asked_periods: [{ column: "Revenue", first_date: "2008-01-01", average: 8.2 }],
+    };
+    const cutCard = (content: Record<string, unknown>) =>
+      ({
+        ...wireCard,
+        content: {
+          content_format: "json_compact",
+          total_rows: 36,
+          truncated: true,
+          dataset: { columns: [{ name: "Revenue", unit: "USD" }], rows: [[1]] },
+          ...content,
+        },
+      }) as unknown as TakoCard;
+
+    it("rides beside the inlined rows, under the same column names", () => {
+      const out = projectCard(cutCard({ row_summary: summary }), "all");
+      expect(out.rows?.columns).toEqual(["Revenue (USD)"]);
+      expect(out.row_summary).toEqual({
+        ...summary,
+        columns: [{ ...summary.columns[0], column: "Revenue (USD)" }],
+        asked_periods: [{ ...summary.asked_periods[0], column: "Revenue (USD)" }],
+      });
+    });
+
+    it("reads a json_records card's units from its manifest", () => {
+      const out = projectCard(
+        cutCard({
+          content_format: "json_records",
+          dataset: null,
+          records: [{ Revenue: 1 }],
+          manifest: [{ name: "Revenue", unit: "USD" }],
+          row_summary: summary,
+        }),
+        "all",
+      );
+      expect(out.row_summary?.asked_periods).toMatchObject([{ column: "Revenue (USD)" }]);
+    });
+
+    it("keeps a column it has no unit for", () => {
+      const out = projectCard(
+        cutCard({ dataset: { columns: [{ name: "Revenue" }], rows: [[1]] }, row_summary: summary }),
+        "all",
+      );
+      expect(out.row_summary).toEqual(summary);
+    });
+
+    it("stays off a card whose rows the caller didn't ask for", () => {
+      expect(projectCard(cutCard({ row_summary: summary }), null)).not.toHaveProperty("row_summary");
+    });
+
+    it.each([undefined, null, "text", [1]])("is absent when the backend sends %j", (value) => {
+      const out = projectCard(cutCard({ row_summary: value }), "all");
+      expect(out).not.toHaveProperty("row_summary");
+      expect(out.rows).toBeDefined();
+    });
+  });
+
   it("a locked card reports exportable: false and fabricates no row count", () => {
     const locked = { ...wireCard, exportable: false, content: null } as unknown as TakoCard;
     const out = projectCard(locked, null);

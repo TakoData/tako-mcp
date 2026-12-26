@@ -666,6 +666,9 @@ export type ProjectedCard = {
    *  (`tako_search_advanced` with `include_contents`); `tako_search`
    *  never sets it. */
   rows?: ProjectedCardRows;
+  /** Figures over every row of the card, the ones `max_rows` left out
+   *  included. Present only beside inlined rows that were cut. */
+  row_summary?: Record<string, unknown>;
 };
 
 export type ProjectedWebResult = {
@@ -777,12 +780,12 @@ export const projectedCardRowsShape = projectedRowsShape
     format: z
       .string()
       .optional()
-      .describe("The content_format, when the payload is not `columns`/`rows`."),
-    data: z.string().optional().describe("csv format only: the rows as CSV text."),
+      .describe("The content_format, when csv or card_json."),
+    data: z.string().optional().describe("csv only: the rows."),
     card_data: z
       .looseObject({})
       .optional()
-      .describe("card_json format only: the card-type-specific object."),
+      .describe("card_json only: the card's object."),
     truncated: z
       .boolean()
       .optional()
@@ -981,6 +984,45 @@ export interface CardProjectionLog {
   requestId: string;
 }
 
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
+/**
+ * The card's `row_summary`, its columns renamed to match the projected `rows`.
+ *
+ * The backend names a summary column by its bare dataset name, and
+ * {@link projectCardRows} folds the unit into that name. Renaming here keeps
+ * the two joinable and gives the summary's figures their unit. The rest passes
+ * through: the backend sizes the summary, and its `note` limits what a model
+ * may conclude from the figures.
+ */
+function projectRowSummary(
+  content: Record<string, unknown>,
+): Record<string, unknown> | undefined {
+  const summary = content.row_summary;
+  if (!isPlainObject(summary)) return undefined;
+  const dataset = isPlainObject(content.dataset) ? content.dataset : {};
+  const names = new Map<unknown, string>();
+  for (const source of [content.manifest, dataset.columns]) {
+    for (const column of Array.isArray(source) ? source : []) {
+      if (!isPlainObject(column) || typeof column.name !== "string") continue;
+      if (typeof column.unit !== "string" || column.unit === "") continue;
+      names.set(column.name, columnName({ name: column.name, unit: column.unit }));
+    }
+  }
+  const renamed = (entries: unknown): unknown =>
+    Array.isArray(entries)
+      ? entries.map((entry) =>
+          isPlainObject(entry) ? { ...entry, column: names.get(entry.column) ?? entry.column } : entry,
+        )
+      : entries;
+  return {
+    ...summary,
+    ...("columns" in summary ? { columns: renamed(summary.columns) } : {}),
+    ...("asked_periods" in summary ? { asked_periods: renamed(summary.asked_periods) } : {}),
+  };
+}
+
 /** Project one wire card into the model-facing shape. Pure and immutable. */
 export function projectCard(
   card: TakoCard,
@@ -1060,6 +1102,8 @@ export function projectCard(
           : undefined;
         const rows = projectCardRows(capped, manifest, log);
         if (rows !== undefined) out.rows = rows;
+        const summary = projectRowSummary(capped);
+        if (summary !== undefined) out.row_summary = summary;
       }
     }
   }
@@ -1274,7 +1318,15 @@ export const projectedCardShape = z.looseObject({
 export const projectedCardWithRowsShape = projectedCardShape.extend({
   rows: projectedCardRowsShape
     .optional()
-    .describe("Inlined rows — only when the request asked to inline them."),
+    .describe("Inlined rows, when asked for."),
+  // No `.int()`: its published bounds spend characters no real count needs.
+  total_rows: z.number().optional().describe("Rows behind `url` (exportable cards only)."),
+  row_summary: z
+    .looseObject({})
+    .optional()
+    .describe(
+      "Figures over all the card's rows, sent when `rows` was cut.",
+    ),
 });
 export const projectedWebResultShape = z.looseObject({
   title: z.string().optional(),
