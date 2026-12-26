@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.13.16](https://github.com/TakoData/tako-mcp/compare/v1.13.15...v1.13.16) (2026-12-26)
+
+
+### Chores
+
+* **deps:** raise vite to 6.4.6 for CVE-2026-140097 ([#458](https://github.com/TakoData/tako-mcp/issues/458)) ([256a5bb](https://github.com/TakoData/tako-mcp/commit/256a5bb7bf5d4c5ec0f37f7a98e54bf37bfad82c))
+* sync OpenAPI spec from monorepo ([#457](https://github.com/TakoData/tako-mcp/issues/457)) ([a632647](https://github.com/TakoData/tako-mcp/commit/a632647715ff21423195cd97d1bf213e5241dd38))
+
 ## [1.13.15](https://github.com/TakoData/tako-mcp/compare/v1.13.14...v1.13.15) (2026-12-23)
 
 
