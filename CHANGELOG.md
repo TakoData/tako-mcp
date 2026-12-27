@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.0](https://github.com/TakoData/tako-mcp/compare/v1.13.17...v1.14.0) (2026-12-27)
+
+
+### Features
+
+* pass a card's row summary through tako_search_advanced ([#460](https://github.com/TakoData/tako-mcp/issues/460)) ([9f73828](https://github.com/TakoData/tako-mcp/commit/9f738282859cd682e2071b81097e7d6c33aa47cf))
+
 ## [1.13.17](https://github.com/TakoData/tako-mcp/compare/v1.13.16...v1.13.17) (2026-12-26)
 
 
