@@ -456,6 +456,10 @@ function renderProjectedCard(c: ProjectedCard): string {
     if (c.rows.data !== undefined) lines.push(fenced(c.rows.data));
     if (c.rows.card_data !== undefined) lines.push(fenced(JSON.stringify(c.rows.card_data), "json"));
   }
+  if (c.row_summary !== undefined) {
+    lines.push("- row_summary (covers all the card's rows, not only the ones listed):");
+    lines.push(fenced(JSON.stringify(c.row_summary), "json"));
+  }
   return lines.join("\n");
 }
 

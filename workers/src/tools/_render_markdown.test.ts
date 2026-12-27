@@ -170,6 +170,15 @@ describe("renderSearchMarkdown — the COMPLETE text channel", () => {
     expect(md).toContain("TRUNCATED — these are not all the rows");
   });
 
+  it("renders the summary of a cut card's rows, and says it covers all of them", () => {
+    const row_summary = { summarized_rows: 36, asked_periods: [{ column: "v", average: 8.2 }] };
+    const md = renderSearchMarkdown(
+      searchOutput({ cards: [pCard({ rows: { columns: ["v"], rows: [[1]], truncated: true }, row_summary })] }),
+    );
+    expect(md).toContain("row_summary (covers all the card's rows");
+    expect(md).toContain(JSON.stringify(row_summary));
+  });
+
   it("names the format for a payload that is not columns/rows", () => {
     const md = renderSearchMarkdown(
       searchOutput({ cards: [pCard({ rows: { format: "csv", data: "t,v\n2026-01-01,1" } })] }),
