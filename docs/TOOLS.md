@@ -4066,7 +4066,7 @@ Annotations:
           ]
         },
         "max_rows": {
-          "description": "Rows to inline per card when `include_contents` is true. Omit it and each card takes your account default (20 on the standard plan). Every inlined row bills; the ceiling is 2,000 rows.",
+          "description": "Rows to inline per card when `include_contents` is true. Omit it and each card takes your account default (20 on the standard plan). Every inlined row bills; the ceiling is 2,000 rows. A cut time series card can also carry a free `row_summary` of its whole period.",
           "anyOf": [
             {
               "type": "integer",

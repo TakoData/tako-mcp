@@ -668,7 +668,8 @@ export type ProjectedCard = {
    *  never sets it. */
   rows?: ProjectedCardRows;
   /** Figures over every row of the card, the ones `max_rows` left out
-   *  included. Present only beside inlined rows that were cut. */
+   *  included. The backend sends it when it cut the rows, and it still ships
+   *  if {@link projectCardRows} then drops a malformed `rows`. */
   row_summary?: Record<string, unknown>;
 };
 
@@ -796,6 +797,25 @@ export const projectedCardRowsShape = projectedRowsShape
 
 export type ProjectedCardRows = z.infer<typeof projectedCardRowsShape>;
 
+/** Each column's unit by name, from a manifest or a dataset's columns. */
+function columnUnits(columns: unknown): Map<string, string> {
+  const units = new Map<string, string>();
+  for (const column of Array.isArray(columns) ? columns : []) {
+    if (!isPlainObject(column)) continue;
+    const { name, unit } = column;
+    if (typeof name === "string" && name !== "" && typeof unit === "string" && unit !== "") {
+      units.set(name, unit);
+    }
+  }
+  return units;
+}
+
+/** The column name a model reads, for the rows and the row summary alike. */
+function labelledColumn(name: string, units: ReadonlyMap<string, string>): string {
+  const unit = units.get(name);
+  return columnName({ name, ...(unit !== undefined ? { unit } : {}) });
+}
+
 /**
  * Normalize one card's inlined content into {@link projectedCardRowsShape}.
  *
@@ -832,14 +852,7 @@ export function projectCardRows(
   // `margin` came back labelled `(USD)` and `revenue` `(%)`. That is worse
   // than the unlabelled number this fold exists to prevent — the model reads a
   // confidently wrong unit instead of asking.
-  const unitByName = new Map<string, string>();
-  for (const entry of manifest ?? []) {
-    if (entry === null || typeof entry !== "object") continue;
-    const { name, unit } = entry as { name?: unknown; unit?: unknown };
-    if (typeof name === "string" && name !== "" && typeof unit === "string" && unit !== "") {
-      unitByName.set(name, unit);
-    }
-  }
+  const unitByName = columnUnits(manifest);
   const dataset = content.dataset as Record<string, unknown> | null | undefined;
   // FILTER ONCE, BEFORE BOTH LOOPS. The key scan below skipped non-object
   // entries and the row build did not, so a single `null` in `records` threw a
@@ -861,9 +874,9 @@ export function projectCardRows(
     out.columns = dataset.columns.map((c, i) => {
       const col = (c ?? {}) as { name?: unknown; unit?: unknown };
       const name = typeof col.name === "string" ? col.name : String(i);
-      const unit =
-        typeof col.unit === "string" && col.unit !== "" ? col.unit : unitByName.get(name);
-      return columnName({ name, ...(unit !== undefined ? { unit } : {}) });
+      return typeof col.unit === "string" && col.unit !== ""
+        ? columnName({ name, unit: col.unit })
+        : labelledColumn(name, unitByName);
     });
     out.rows = dataset.rows as unknown[][];
   } else if (records.length > 0) {
@@ -884,10 +897,7 @@ export function projectCardRows(
         if (!keys.includes(key)) keys.push(key);
       }
     }
-    out.columns = keys.map((name) => {
-      const unit = unitByName.get(name);
-      return columnName({ name, ...(unit !== undefined ? { unit } : {}) });
-    });
+    out.columns = keys.map((name) => labelledColumn(name, unitByName));
     // `?? null` and not `?? undefined`: a hole in a positional row has to be a
     // cell, or every column after it shifts left by one.
     out.rows = records.map((record) => keys.map((key) => record[key] ?? null));
@@ -915,9 +925,7 @@ export function projectCardRows(
           c !== null && typeof c === "object" && typeof c.name === "string" && c.name !== ""
             ? c.name
             : undefined;
-        if (name === undefined) return undefined;
-        const unit = unitByName.get(name);
-        return columnName({ name, ...(unit !== undefined ? { unit } : {}) });
+        return name === undefined ? undefined : labelledColumn(name, unitByName);
       })
       .filter((c): c is string => c !== undefined);
     if (named.length > 0) out.columns = named;
@@ -1003,18 +1011,14 @@ function projectRowSummary(
   const summary = content.row_summary;
   if (!isPlainObject(summary)) return undefined;
   const dataset = isPlainObject(content.dataset) ? content.dataset : {};
-  const names = new Map<unknown, string>();
-  for (const source of [content.manifest, dataset.columns]) {
-    for (const column of Array.isArray(source) ? source : []) {
-      if (!isPlainObject(column) || typeof column.name !== "string") continue;
-      if (typeof column.unit !== "string" || column.unit === "") continue;
-      names.set(column.name, columnName({ name: column.name, unit: column.unit }));
-    }
-  }
+  // The dataset's own unit wins over the manifest's, as in `projectCardRows`.
+  const units = new Map([...columnUnits(content.manifest), ...columnUnits(dataset.columns)]);
   const renamed = (entries: unknown): unknown =>
     Array.isArray(entries)
       ? entries.map((entry) =>
-          isPlainObject(entry) ? { ...entry, column: names.get(entry.column) ?? entry.column } : entry,
+          isPlainObject(entry) && typeof entry.column === "string"
+            ? { ...entry, column: labelledColumn(entry.column, units) }
+            : entry,
         )
       : entries;
   return {

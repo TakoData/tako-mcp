@@ -171,7 +171,7 @@ export function describeSearchAdvanced(sources: readonly Source[]): string {
 const DATA_DESCRIBES = {
   mode: "Delivery for inlined card data. It has no effect on Tako cards, which always inline the most recent rows up to `max_rows`; it stays for schema stability.",
   content_format: "Serialization for inlined card data: json_compact (default), json_records, csv, or card_json. All four bill the rows they return. A card with no card_json shape falls back to json_compact.",
-  max_rows: "Rows to inline per card when `include_contents` is true. Omit it and each card takes your account default (20 on the standard plan). Every inlined row bills; the ceiling is 2,000 rows.",
+  max_rows: "Rows to inline per card when `include_contents` is true. Omit it and each card takes your account default (20 on the standard plan). Every inlined row bills; the ceiling is 2,000 rows. A cut time series card can also carry a free `row_summary` of its whole period.",
   // NAMES A SOURCE THIS CONNECTION HAS. `?tools=search_advanced` registers
   // this tool ALONE, so a describe that points only at `tako_available_data`
   // sends that caller to a tool it cannot call. A describe cannot branch, so

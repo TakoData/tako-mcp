@@ -590,6 +590,26 @@ describe("projectCard — the nine-field model-facing card", () => {
       expect(projectCard(cutCard({ row_summary: summary }), null)).not.toHaveProperty("row_summary");
     });
 
+    it("still ships when malformed rows are dropped", () => {
+      const dataset = { columns: [{ name: "Revenue" }], rows: [[1], "oops"] };
+      const out = projectCard(cutCard({ dataset, row_summary: summary }), "all");
+      expect(out).not.toHaveProperty("rows");
+      expect(out.row_summary).toEqual(summary);
+    });
+
+    it("labels a column with the dataset's unit over the manifest's, as rows do", () => {
+      const out = projectCard(
+        cutCard({
+          manifest: [{ name: "Revenue", unit: "EUR" }],
+          dataset: { columns: [{ name: "Revenue", unit: "USD" }], rows: [[1]] },
+          row_summary: { columns: [{ column: "Revenue" }] },
+        }),
+        "all",
+      );
+      expect(out.rows?.columns).toEqual(["Revenue (USD)"]);
+      expect(out.row_summary?.columns).toEqual([{ column: "Revenue (USD)" }]);
+    });
+
     it.each([undefined, null, "text", [1]])("is absent when the backend sends %j", (value) => {
       const out = projectCard(cutCard({ row_summary: value }), "all");
       expect(out).not.toHaveProperty("row_summary");
