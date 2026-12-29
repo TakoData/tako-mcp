@@ -4327,6 +4327,7 @@ components:
             parent page injects visualization_data via window.postMessage after the
             iframe loads; the embed URL carries no inline data. The response includes
             embed_mode='postmessage' when this is True, and embed_mode='post' otherwise.
+            Tako refuses True with 403 over the Machine Payments Protocol (MPP).
           default: false
         normalize_currencies:
           anyOf:
@@ -4635,6 +4636,8 @@ components:
       - Clinical Trials
       - Clinical Trial Phases
       - Medical Device Types
+      - Medical Specialties
+      - Medical Payment Types
       - Sanctioned Parties
       - Sanctions Programs
       - Injury Mechanisms
