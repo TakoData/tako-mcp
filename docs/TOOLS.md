@@ -3896,7 +3896,7 @@ Parameters:
 | Name | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `query` | string | yes |  | Natural-language search query. One metric per query retrieves best. Double-quote a multi-word name to keep it one entity. |
-| `effort` | string ("fast" \\| "instant" \\| "deep") | no |  | Search effort. Omit it and the server uses fast. instant serves cached embeds; deep widens retrieval and reranks, at a premium rate. |
+| `effort` | string ("fast" \\| "instant" \\| "deep" \\| "auto") | no |  | Search effort. Omit it and the server uses fast. instant serves cached embeds; deep widens retrieval and reranks, at a premium rate. |
 | `location` | object | no |  | End-user coordinates, for queries whose location is implicit (weather). A location named in the query wins; web results follow country_code. |
 | `country_code` | string | no |  | ISO 3166-1 alpha-2 country code for localization. Omit it and the server uses US. |
 | `locale` | string | no |  | BCP-47 locale tag for language and formatting. Omit it and the server uses en-US. |
@@ -3940,7 +3940,8 @@ Annotations:
       "enum": [
         "fast",
         "instant",
-        "deep"
+        "deep",
+        "auto"
       ]
     },
     "location": {
@@ -4041,7 +4042,7 @@ Annotations:
               "type": "null"
             }
           ],
-          "description": "Maximum number of data cards to return, 1 to 20. Omit it and Tako uses 5, unless a result cap set elsewhere in the request sizes retrieval instead. Fast and instant return at most 4 cards and deep at most 8, whatever count you send."
+          "description": "Maximum number of data cards to return, 1 to 20. Omit it and Tako uses 5, unless a result cap set elsewhere in the request sizes retrieval instead. Fast, instant, and auto return at most 4 cards and deep at most 8, whatever count you send."
         },
         "include_contents": {
           "type": "boolean",
