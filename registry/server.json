@@ -487,7 +487,8 @@
           "enum": [
             "fast",
             "instant",
-            "deep"
+            "deep",
+            "auto"
           ]
         },
         "location": {
