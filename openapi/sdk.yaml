@@ -97,8 +97,8 @@ paths:
         omit sources that cannot provide usable text. This endpoint returns 3 web
         results when you omit sources.web.count. The effort level also selects the
         synthesis model: ''instant'' answers with the fastest model, and ''fast''
-        (the default) and ''deep'' answer with a stronger one. Pass output_schema
-        on effort ''fast'' or ''deep'' to also receive structured output.'
+        (the default), ''auto'', and ''deep'' answer with a stronger one. Pass output_schema
+        on effort ''fast'', ''auto'', or ''deep'' to also receive structured output.'
       operationId: answer
       requestBody:
         content:
@@ -2671,7 +2671,7 @@ components:
           - Intel vs Nvidia headcount since 2013
         effort:
           $ref: '#/components/schemas/SearchEffortLevel'
-          description: 'Search effort level: ''fast'', ''instant'', or ''deep''.'
+          description: 'Search effort level: ''fast'', ''instant'', ''auto'', or ''deep''.'
           default: fast
         sources:
           $ref: '#/components/schemas/Sources'
@@ -2747,16 +2747,16 @@ components:
           title: Output Schema
           description: 'JSON Schema for structured output. Tako fills it from the
             same evidence it uses to write `answer`, and returns it in `structured_output`.
-            Requires effort ''fast'' or ''deep''; on ''instant'' the request returns
-            400. Supported subset: the object, array, string, number, integer, and
-            boolean types, plus `items`, `enum`, `required`, `description`, and `additionalProperties:
-            false`. A type may be nullable as `["number", "null"]`, which is how you
-            let Tako signal ''no evidence'' rather than filling a zero. `title`, `examples`,
-            `format`, and `default` are accepted and ignored — they constrain nothing.
-            Caps: 16KB total, depth 5, 64 properties, 512 characters per description.
-            Violations return 400. If Tako can''t fill the schema, `structured_output`
-            is absent and `structured_output_error` says why — the answer and the
-            cards still return.'
+            Requires effort ''fast'', ''auto'', or ''deep''; on ''instant'' the request
+            returns 400. Supported subset: the object, array, string, number, integer,
+            and boolean types, plus `items`, `enum`, `required`, `description`, and
+            `additionalProperties: false`. A type may be nullable as `["number", "null"]`,
+            which is how you let Tako signal ''no evidence'' rather than filling a
+            zero. `title`, `examples`, `format`, and `default` are accepted and ignored
+            — they constrain nothing. Caps: 16KB total, depth 5, 64 properties, 512
+            characters per description. Violations return 400. If Tako can''t fill
+            the schema, `structured_output` is absent and `structured_output_error`
+            says why — the answer and the cards still return.'
       additionalProperties: false
       type: object
       required:
@@ -4440,8 +4440,8 @@ components:
           title: Count
           description: Maximum number of data cards to return, 1 to 20. Omit it and
             Tako uses 5, unless a result cap set elsewhere in the request sizes retrieval
-            instead. Fast and instant return at most 4 cards and deep at most 8, whatever
-            count you send.
+            instead. Fast, instant, and auto return at most 4 cards and deep at most
+            8, whatever count you send.
         include_contents:
           type: boolean
           title: Include Contents
@@ -6600,25 +6600,28 @@ components:
         note:
           type: string
           title: Note
-          default: Computed from every row of the card. Averages weight each row equally.
-            The first and last calendar periods count only rows from first_date to
-            last_date, so either can cover part of its period. A value you derive
-            from these figures is an estimate. Averages hide how two series move together,
-            so don't work out a correlation from them.
+          default: 'Computed from every row from first_date to last_date. The card
+            can hold earlier rows: when total_rows is higher than summarized_rows,
+            get the rest from /contents. Averages weight each row equally. The first
+            and last calendar periods count only rows from first_date to last_date,
+            so either can cover part of its period. A value you derive from these
+            figures is an estimate. Averages hide how two series move together, so
+            don''t work out a correlation from them.'
         summarized_rows:
           type: integer
           title: Summarized Rows
-          description: Number of rows the figures cover.
+          description: Number of rows the figures cover. It's lower than total_rows
+            when the card shows recent years of a longer series.
         first_date:
           type: string
           format: date
           title: First Date
-          description: Date of the card's first row.
+          description: Date of the first row the figures cover.
         last_date:
           type: string
           format: date
           title: Last Date
-          description: Date of the card's last row.
+          description: Date of the last row the figures cover.
         step:
           $ref: '#/components/schemas/SummaryStep'
           description: Length of each calendar period in columns.
@@ -6660,8 +6663,8 @@ components:
       - step
       - columns
       title: RowSummary
-      description: Figures computed from every row of a card, including the rows max_rows
-        left out.
+      description: Figures computed from every row the card shows, including the rows
+        max_rows left out.
     RunSummaryEvent:
       properties:
         kind:
@@ -6719,6 +6722,7 @@ components:
       - fast
       - instant
       - deep
+      - auto
       title: SearchEffortLevel
       description: 'Effort for search and answer. `fast` is the default. `instant`
         serves
@@ -6727,11 +6731,15 @@ components:
 
         writes the answer with the fastest model, trading answer quality for
 
-        speed, while `fast` and `deep` use a stronger model. `deep` also searches
+        speed, while the other levels use a stronger model. `auto` searches more
 
-        more of Tako''s data and reranks the results a second time. It''s slower,
+        of Tako''s data than `fast` and ranks the results more accurately. It takes
 
-        and it bills at a premium rate.'
+        slightly longer and bills at the same rate. `auto` doesn''t pick another
+
+        level for you. `deep` searches the most data and reranks the results a
+
+        second time. It''s slower, and it bills at a premium rate.'
     SearchRequest:
       properties:
         query:
@@ -6744,7 +6752,7 @@ components:
           - Intel vs Nvidia headcount since 2013
         effort:
           $ref: '#/components/schemas/SearchEffortLevel'
-          description: 'Search effort level: ''fast'', ''instant'', or ''deep''.'
+          description: 'Search effort level: ''fast'', ''instant'', ''auto'', or ''deep''.'
           default: fast
         sources:
           $ref: '#/components/schemas/Sources'
